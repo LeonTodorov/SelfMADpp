@@ -47,7 +47,22 @@ The expected `<subset>` directories depend on the `<dataset_name>`:
 - **MIPGAN_I**: `raw`, `morphs`  
 - **MIPGAN_II**: `raw`, `morphs`
 
-Where `raw` corresponds to the subset of bona fide samples, and the remaining subsets denote the specific morphing attack generation methods. Images are assumed to be pre-cropped with a margin of 12.5\% with a relative margin around the ladnmark defined bounding box. The expected paths can be adjusted in `data/data_config.yaml`.
+`raw` contains bona fide samples. Each remaining subset contains images from one morphing method. Set the evaluation paths in `data/data_config.yaml` to the cropped datasets.
+
+#### Cropping evaluation images
+
+From the repository root, install the cropper dependencies and pass the original dataset directory:
+
+```bash
+python -m pip install dlib-bin==20.0.1.post1 onnxruntime==1.23.2 opencv-python==4.10.0.84
+python utils/preprocessing/crop.py -i /path/to/dataset
+```
+
+The cropper detects the primary face with SCRFD-10G, finds 81 dlib landmarks, and adds 6% of the landmark box width on the left and right and 6% of its height on the top and bottom. It pads out-of-frame pixels with black and resizes the crop to 512 × 512 with OpenCV Lanczos4.
+
+The command writes lossless PNGs under `/path/to/dataset_cropped` and preserves the subset directories. Use a fresh output directory (`-o PATH`) when replacing a dataset of older JPEG crops. Use `-f` or `--forget` to process the images without writing crops. A failed image is reported by path and the command returns a nonzero status if any image fails.
+
+On first use the script downloads missing checkpoints and verifies their SHA-256 hashes. For offline use, supply local files with `--detector PATH --predictor PATH --no-download`. CPU inference is supported by the installation above. A compatible `onnxruntime-gpu` installation also supports CUDA.
 
 #### Landmarks & Labels:
 Landmarks for a dataset can be generated via:
